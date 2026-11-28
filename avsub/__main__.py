@@ -73,11 +73,11 @@ def stop(*args) -> None:
 def log() -> None:
     """Print the results."""
     for file in untouched:
-        print("[ ]", f"Not processed: `{file}'")
+        print("[ ]", f"Not processed: '{file}'")
     for file in corrupted:
-        print("[-]", f"Not completed: `{file}'")
+        print("[-]", f"Not completed: '{file}'")
     for file in completed:
-        print("[+]", f"Job completed: `{file}'")
+        print("[+]", f"Job completed: '{file}'")
 
 
 def clear(*files: str) -> None:

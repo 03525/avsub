@@ -110,13 +110,13 @@ class FFmpeg:
         while not controller.is_set() and files:
             file = files.pop(0)
 
-            print("[*]", f"Running [{next(i):>{align}}/{total}] -> `{file}'")
+            print("[*]", f"Running [{next(i):>{align}}/{total}] -> '{file}'")
 
             output = untouched[file]
 
             # Also for files with the same name but different extensions
             if os.path.exists(output):
-                print("[ ]", f"File `{output}' already exists. Passing.")
+                print("[ ]", f"File '{output}' already exists. Passing.")
                 continue
 
             cmd = self.cmd + [output, "-i", file]

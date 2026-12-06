@@ -102,17 +102,16 @@ class FFmpeg:
 
     def execute(self, files: list[str]) -> None:
         """Execute the FFmpeg command."""
+        i = itertools.count(1)
+
         total = len(files)
         align = len(str(total))
 
-        i = itertools.count(1)
-
         while not controller.is_set() and files:
             file = files.pop(0)
-
-            print("[*]", f"Running [{next(i):>{align}}/{total}] -> '{file}'")
-
             output = untouched[file]
+
+            print("[*]", f"[{next(i):>{align}}/{total}] '{file}' -> '{output}'")
 
             # Also for files with the same name but different extensions
             if os.path.exists(output):

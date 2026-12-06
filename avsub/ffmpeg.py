@@ -110,7 +110,7 @@ class FFmpeg:
         while not controller.is_set() and files:
             file = files.pop(0)
 
-            print("[*]", f"[{next(i):>{align}}/{total}]", f"{file}")
+            print("[*]", f"[{next(i):>{align}}/{total}]", file)
 
             output = untouched[file]
 

@@ -1,20 +1,15 @@
 """FFmpeg module."""
 
-from __future__ import annotations
-
 import collections
 import fractions
 import itertools
 import math
 import os
 import subprocess
-from typing import TYPE_CHECKING
+from argparse import Namespace
 
 from avsub.consts import *
 from avsub.globs import completed, controller, corrupted, untouched
-
-if TYPE_CHECKING:
-    from argparse import Namespace
 
 
 class FFmpeg:

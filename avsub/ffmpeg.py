@@ -7,7 +7,7 @@ import fractions
 import itertools
 import math
 import os
-import subprocess as sp  # nosec
+import subprocess
 from typing import TYPE_CHECKING
 
 from avsub.consts import *
@@ -122,11 +122,11 @@ class FFmpeg:
             cmd = self.cmd + [output, "-i", file]
 
             try:
-                sp.run(cmd, stdin=sp.DEVNULL, check=True)  # nosec
+                subprocess.run(cmd, stdin=subprocess.DEVNULL, check=True)
             except FileNotFoundError:
                 print("[!]", "FFmpeg could not be executed. Exiting.")
                 return
-            except sp.CalledProcessError:
+            except subprocess.CalledProcessError:
                 # Output will be deleted on exit
                 corrupted.update({file: untouched.pop(file)})
             else:

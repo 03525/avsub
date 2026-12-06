@@ -24,7 +24,7 @@ def start() -> str:
     if len(opts.files) == 1 and opts.subtitle:
         ff.subtitle(opts.subtitle)
 
-    tempdir = tempfile.mkdtemp()
+    tempdir = tempfile.mkdtemp(prefix="avsub")
 
     for file in opts.files:
         filename, extension = splitext(os.path.basename(file))

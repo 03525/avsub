@@ -52,18 +52,27 @@ def stop(*args) -> None:
 def log() -> None:
     """Print the results."""
     for file in untouched:
-        print("[ ]", f"Not processed: '{file}'")
+        print("[ ]", f"Not processed:", file)
     for file in corrupted:
-        print("[-]", f"Not completed: '{file}'")
+        print("[-]", f"Not completed:", file)
     for file in completed:
-        print("[+]", f"Job completed: '{file}'")
+        print("[+]", f"Job completed:", file)
 
 
-def clear(*files: str) -> None:
+def clear(tempdir: str, *files: str) -> None:
     """Do the cleaning."""
     for file in files:
-        with suppress(OSError):
+        try:
             os.remove(file)
+        except OSError:
+            continue
+    try:
+        os.rmdir(tempdir)
+    except OSError:
+        try:
+            os.startfile(tempdir)
+        except AttributeError:
+            print("[*]", tempdir)
 
 
 @separate
@@ -75,23 +84,15 @@ def brief() -> None:
     print("[*]", f"{success} out of {success + failure} jobs completed.\a")
 
 
-def startfile(path: str) -> None:
-    """Start a file with its associated application."""
-    with suppress(AttributeError):
-        os.startfile(path)
-
-
 def main() -> None:
     """Entry point."""
     tempdir = start()
 
     log()
 
-    clear(*corrupted.values())
-
     brief()
 
-    startfile(tempdir)
+    clear(tempdir, *corrupted.values())
 
 
 if __name__ == "__main__":

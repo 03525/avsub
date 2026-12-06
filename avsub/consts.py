@@ -1,6 +1,9 @@
 """This file contains constants."""
 
-CHOICES_CHANNEL = {"mono": "1", "stereo": "2"}
+CHOICES_CHANNEL = {
+    "mono": "1",
+    "stereo": "2",
+}
 CHOICES_SPEED = {
     "1/8": 0.5,
     "1/4": 0.5,
@@ -10,7 +13,11 @@ CHOICES_SPEED = {
     "4": 2.0,
     "8": 2.0,
 }
-CHOICES_SUB_ALIGN = {"bottom": "2", "middle": "10", "top": "6"}
+CHOICES_SUB_ALIGN = {
+    "bottom": "2",
+    "top": "6",
+    "middle": "10",
+}
 CHOICES_SUB_COLOR_CHART = {
     "black": "&H000000&",
     "blue": "&HFF0000&",

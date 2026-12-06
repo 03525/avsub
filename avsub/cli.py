@@ -4,6 +4,7 @@ import argparse
 
 import avsub
 from avsub.consts import *
+from avsub.custom import file, subtitle
 
 parser = argparse.ArgumentParser(
     prog="avsub",
@@ -20,7 +21,8 @@ mutual = parser.add_mutually_exclusive_group()
 ###############
 # Positionals #
 ###############
-parser.add_argument("extension", help="output extension or -")
+parser.add_argument("files", type=file, help="input files")
+parser.add_argument("extension", help="output extension")
 
 ###########
 # Options #
@@ -156,12 +158,6 @@ parser.add_argument(
 # Options: Burn #
 #################
 burn.add_argument(
-    "--burn",
-    action="store_true",
-    help="burn a subtitle into a video",
-    dest="burn",
-)
-burn.add_argument(
     "--color-outline",
     default="black",
     choices=CHOICES_SUB_COLOR_CHART,
@@ -199,6 +195,13 @@ burn.add_argument(
     help="set %(metavar)s as subtitle position (choices: %(choices)s)",
     metavar="POSITION",
     dest="alignment",
+)
+burn.add_argument(
+    "--subtitle",
+    type=subtitle,
+    help="set %(metavar)s as subtitle",
+    metavar="SUBTITLE",
+    dest="subtitle",
 )
 
 ##########################

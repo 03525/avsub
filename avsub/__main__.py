@@ -1,12 +1,9 @@
 """A simplified command-line interface for FFmpeg."""
 
 import os
-import shutil
 import signal
-import sys
 import tempfile
 from contextlib import suppress
-from tkinter.filedialog import askdirectory, askopenfilename, askopenfilenames
 
 from avsub.cli import parser
 from avsub.ffmpeg import FFmpeg
@@ -14,7 +11,7 @@ from avsub.globs import completed, controller, corrupted, untouched
 from avsub.utils import separate, splitext
 
 
-def start() -> None:
+def start() -> str:
     """Start the program."""
     signal.signal(signal.SIGINT, stop)
 
@@ -24,43 +21,25 @@ def start() -> None:
 
     ff.build(opts)  # Start creating the FFmpeg command
 
-    files = askopenfilenames(initialdir=".", title="Open")
-
-    if not files:
-        sys.exit(0)
-
     # Manual Hardsub Operation?
-    if len(files) == 1 and opts.burn:
-        subtitle = askopenfilename(title="Open Subtitle")
+    if len(opts.files) == 1 and opts.subtitle:
+        ff.subtitle(opts.subtitle)
 
-        if not subtitle:
-            sys.exit(0)
+    tempdir = tempfile.mkdtemp()
 
-        # This is necessary for the "escaping" nonsense :/
-        tmp = os.path.abspath(os.path.join(tempfile.gettempdir(), "avsub.tmp"))
-
-        shutil.copyfile(subtitle, tmp)
-
-        tmp = tmp.replace("\\", "/").replace(":", "\\\\:")
-
-        ff.subtitle(tmp)
-
-    folder = askdirectory(initialdir="~", mustexist=True, title="Open Folder")
-
-    if not folder:
-        sys.exit(0)
-
-    for file in files:
+    for file in opts.files:
         filename, extension = splitext(os.path.basename(file))
 
         if opts.extension != "-":
             extension = "." + opts.extension.lstrip(".")
 
-        output = os.path.abspath(os.path.join(folder, filename + extension))
+        output = os.path.join(tempdir, filename + extension)
 
         untouched.update({file: output})  # Mark the file as "untouched"
 
-    ff.execute(list(files))
+    ff.execute(opts.files)
+
+    return tempdir
 
 
 def stop(*args) -> None:
@@ -96,15 +75,23 @@ def brief() -> None:
     print("[*]", f"{success} out of {success + failure} jobs completed.\a")
 
 
+def startfile(path: str) -> None:
+    """Start a file with its associated application."""
+    with suppress(AttributeError):
+        os.startfile(path)
+
+
 def main() -> None:
     """Entry point."""
-    start()
+    tempdir = start()
 
     log()
 
     clear(*corrupted.values())
 
     brief()
+
+    startfile(tempdir)
 
 
 if __name__ == "__main__":

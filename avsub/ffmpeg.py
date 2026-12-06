@@ -1,12 +1,12 @@
 """FFmpeg module."""
 
+import argparse
 import collections
 import fractions
 import itertools
 import math
 import os
 import subprocess
-from argparse import Namespace
 
 from avsub.consts import *
 from avsub.globs import completed, controller, corrupted, untouched
@@ -18,7 +18,7 @@ class FFmpeg:
     cmd = ["ffmpeg", "-n", "-stats"]
     style: str
 
-    def build(self, opts: Namespace) -> None:
+    def build(self, opts: argparse.Namespace) -> None:
         """Update the FFmpeg command."""
         cmd = []
 

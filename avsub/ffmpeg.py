@@ -109,9 +109,10 @@ class FFmpeg:
 
         while not controller.is_set() and files:
             file = files.pop(0)
-            output = untouched[file]
 
-            print("[*]", f"[{next(i):>{align}}/{total}] '{file}' -> '{output}'")
+            print("[*]", f"[{next(i):>{align}}/{total}]", f"{file}")
+
+            output = untouched[file]
 
             # Also for files with the same name but different extensions
             if os.path.exists(output):

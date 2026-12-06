@@ -3,7 +3,6 @@
 import os
 import signal
 import tempfile
-from contextlib import suppress
 
 from avsub.cli import parser
 from avsub.ffmpeg import FFmpeg
@@ -52,11 +51,11 @@ def stop(*args) -> None:
 def log() -> None:
     """Print the results."""
     for file in untouched:
-        print("[ ]", f"Not processed:", file)
+        print("[ ]", "Not processed:", file)
     for file in corrupted:
-        print("[-]", f"Not completed:", file)
+        print("[-]", "Not completed:", file)
     for file in completed:
-        print("[+]", f"Job completed:", file)
+        print("[+]", "Job completed:", file)
 
 
 def clear(tempdir: str, *files: str) -> None:

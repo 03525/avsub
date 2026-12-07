@@ -79,7 +79,7 @@ parser.add_argument(
     dest="disable",
 )
 parser.add_argument(
-    "--ffmpeg-list", "-f",
+    "--ffmpeg", "-f",
     help="provide %(metavar)s as ffmpeg argument list",
     metavar="ARGS",
     dest="ffmpeg",

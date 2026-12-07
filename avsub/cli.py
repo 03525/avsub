@@ -13,10 +13,10 @@ parser = argparse.ArgumentParser(
     allow_abbrev=False,
 )
 
+mutual = parser.add_mutually_exclusive_group()
+
 burn = parser.add_argument_group("burn")
 miscellaneous = parser.add_argument_group("miscellaneous")
-
-mutual = parser.add_mutually_exclusive_group()
 
 ###############
 # Positionals #

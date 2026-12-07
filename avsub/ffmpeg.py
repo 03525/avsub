@@ -15,93 +15,90 @@ from avsub.globs import completed, controller, corrupted, untouched
 class FFmpeg:
     """FFmpeg handler."""
 
-    cmd = ["ffmpeg", "-n", "-stats"]
+    def __init__(self, opts: argparse.Namespace) -> None:
+        self.opts = opts
 
-    def build(self, opts: argparse.Namespace) -> None:
-        """Update the FFmpeg command."""
-        cmd = []
+        self.cmd = ["ffmpeg", "-n", "-stats"]
 
-        if opts.channel:
-            cmd += ["-ac", CHOICES_CHANNEL[opts.channel]]
+        if self.opts.channel:
+            self.cmd += ["-ac", CHOICES_CHANNEL[self.opts.channel]]
 
-        if opts.a:
-            cmd += ["-codec:a", opts.a]
-        if opts.s:
-            cmd += ["-codec:s", opts.s]
-        if opts.v:
-            cmd += ["-codec:v", opts.v]
+        if self.opts.a:
+            self.cmd += ["-codec:a", self.opts.a]
+        if self.opts.s:
+            self.cmd += ["-codec:s", self.opts.s]
+        if self.opts.v:
+            self.cmd += ["-codec:v", self.opts.v]
 
-        cmd += ["-crf", str(opts.compress)]
+        self.cmd += ["-crf", str(self.opts.compress)]
 
-        cmd += itertools.chain(
-            *(["-codec:" + s[0].strip("-"), "copy"] for s in opts.copy)
+        self.cmd += itertools.chain(
+            *(["-codec:" + stream[0].strip("-"), "copy"] for stream in self.opts.copy)
         )
 
-        if not opts.disable:
-            cmd += ["-map", "0"]
+        if not self.opts.disable:
+            self.cmd += ["-map", "0"]
 
-        if opts.frame is not None:
-            cmd += ["-r", str(opts.frame)]
+        if self.opts.frame is not None:
+            self.cmd += ["-r", str(self.opts.frame)]
 
-        cmd += opts.A + opts.S + opts.V
+        self.cmd += self.opts.A + self.opts.S + self.opts.V
 
-        cmd += [f"-{s[0]}n" for s in opts.remove]
+        self.cmd += [f"-{stream[0]}n" for stream in self.opts.remove]
 
-        cmd += ["-map_chapters", str(-int(opts.chapters))]
-        cmd += ["-map_metadata", str(-int(opts.metadata))]
+        self.cmd += ["-map_chapters", str(-int(self.opts.chapters))]
+        self.cmd += ["-map_metadata", str(-int(self.opts.metadata))]
 
-        if opts.speed is not None:
-            speed_a, speed_v = opts.speed
+        if self.opts.speed is not None:
+            speed_audio, speed_video = self.opts.speed
 
-            by_audio = float(fractions.Fraction(speed_a))
-            by_video = float(fractions.Fraction(speed_v))
+            audio = float(fractions.Fraction(speed_audio))
+            video = float(fractions.Fraction(speed_video))
 
-            k = CHOICES_SPEED[speed_a]
-            n = int(math.log(by_audio, k))
+            k = CHOICES_SPEED[speed_audio]
+            n = int(math.log(audio, k))
 
-            extra = by_audio / (k ** n)
+            extra = audio / (k ** n)
 
-            cmd += ["-af", ",".join([f"atempo={k}"] * n + [f"atempo={extra}"])]
-            cmd += ["-vf", f"setpts=PTS/{by_video}"]
+            self.cmd += ["-af", ",".join([f"atempo={k}"] * n + [f"atempo={extra}"])]
+            self.cmd += ["-vf", f"setpts=PTS/{video}"]
 
-        if opts.trim is not None:
-            seek = (opts.trim[0] * 3600) + (opts.trim[1] * 60) + opts.trim[2]
-            stop = (opts.trim[3] * 3600) + (opts.trim[4] * 60) + opts.trim[5]
-            cmd += ["-ss", str(seek), "-to", str(stop)]
+        if self.opts.trim is not None:
+            seek = (self.opts.trim[0] * 3600) + (self.opts.trim[1] * 60) + self.opts.trim[2]
+            stop = (self.opts.trim[3] * 3600) + (self.opts.trim[4] * 60) + self.opts.trim[5]
+            self.cmd += ["-ss", str(seek), "-to", str(stop)]
 
         loglevel = collections.defaultdict(lambda: "40", {0: "24", 1: "32"})
 
-        cmd += ["-loglevel", loglevel[opts.loglevel]]
+        self.cmd += ["-loglevel", loglevel[self.opts.loglevel]]
 
-        if opts.ffmpeg:
-            cmd += opts.ffmpeg.strip().split()
+        if self.opts.ffmpeg:
+            self.cmd += self.opts.ffmpeg.strip().split()
 
-        if opts.subtitle:
+        if self.opts.subtitle:
             style = []
 
-            style += [f"PrimaryColour={CHOICES_SUB_COLOR_CHART[opts.primary]}"]
-            style += [f"OutlineColour={CHOICES_SUB_COLOR_CHART[opts.outline]}"]
+            style += [f"PrimaryColour={CHOICES_SUB_COLOR_CHART[self.opts.primary]}"]
+            style += [f"OutlineColour={CHOICES_SUB_COLOR_CHART[self.opts.outline]}"]
 
-            style += [f"Fontname={opts.fontname}"]
-            style += [f"Fontsize={abs(opts.fontsize)}"]
+            style += [f"Fontname={self.opts.fontname}"]
+            style += [f"Fontsize={abs(self.opts.fontsize)}"]
 
-            style += [f"Alignment={CHOICES_SUB_ALIGN[opts.alignment]}"]
+            style += [f"Alignment={CHOICES_SUB_ALIGN[self.opts.alignment]}"]
 
             force_style = ",".join(style)
 
-            cmd += ["-vf", f"subtitles={opts.subtitle}:force_style='{force_style}'"]
+            self.cmd += ["-vf", f"subtitles={self.opts.subtitle}:force_style='{force_style}'"]
 
-        self.cmd += cmd
-
-    def execute(self, files: list[str]) -> None:
+    def execute(self) -> None:
         """Execute the FFmpeg command."""
         i = itertools.count(1)
 
-        total = len(files)
+        total = len(self.opts.files)
         align = len(str(total))
 
-        while not controller.is_set() and files:
-            file = files.pop(0)
+        while not controller.is_set() and self.opts.files:
+            file = self.opts.files.pop(0)
 
             print("[*]", f"[{next(i):>{align}}/{total}]", file)
 
@@ -109,7 +106,7 @@ class FFmpeg:
 
             # Also for files with the same name but different extensions
             if os.path.exists(output):
-                print("[ ]", f"File '{output}' already exists. Passing.")
+                print("[ ]", "File already exists:", output)
                 continue
 
             cmd = self.cmd + [output, "-i", file]

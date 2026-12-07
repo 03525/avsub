@@ -52,6 +52,15 @@ def log() -> None:
         print("[+]", "Job completed:", file)
 
 
+@separate
+def brief() -> None:
+    """Print the summary."""
+    success = len(completed)
+    failure = len(corrupted) + len(untouched)
+
+    print("[*]", f"{success} out of {success + failure} jobs completed.\a")
+
+
 def clear(tempdir: str, *files: str) -> None:
     """Do the cleaning."""
     for file in files:
@@ -66,15 +75,6 @@ def clear(tempdir: str, *files: str) -> None:
             os.startfile(tempdir)
         except AttributeError:
             print("[*]", tempdir)
-
-
-@separate
-def brief() -> None:
-    """Print the summary."""
-    success = len(completed)
-    failure = len(corrupted) + len(untouched)
-
-    print("[*]", f"{success} out of {success + failure} jobs completed.\a")
 
 
 def main() -> None:

@@ -2,6 +2,7 @@
 
 import argparse
 import os
+import stat
 
 
 def file(path: str) -> list[str]:
@@ -10,7 +11,17 @@ def file(path: str) -> list[str]:
         return [os.path.abspath(path)]
 
     if os.path.isdir(path):
-        return [os.path.abspath(e) for e in os.scandir(path) if e.is_file()]
+        return [
+            os.path.abspath(entry)
+            for entry in os.scandir(path)
+            if entry.is_file()
+               and (
+                   not entry.name.startswith(".")
+                   if os.name == "posix"
+                   else
+                   os.stat(entry).st_file_attributes & stat.FILE_ATTRIBUTE_HIDDEN == 0
+               )
+        ]
 
     raise argparse.ArgumentTypeError("no such file or directory")
 

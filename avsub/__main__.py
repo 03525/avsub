@@ -16,14 +16,6 @@ def start() -> str:
 
     opts = parser.parse_args()
 
-    ff = FFmpeg()
-
-    ff.build(opts)  # Start creating the FFmpeg command
-
-    # Manual Hardsub Operation?
-    if len(opts.files) == 1 and opts.subtitle:
-        ff.subtitle(opts.subtitle)
-
     tempdir = tempfile.mkdtemp(prefix="avsub")
 
     for file in opts.files:
@@ -36,7 +28,9 @@ def start() -> str:
 
         untouched.update({file: output})  # Mark the file as "untouched"
 
-    ff.execute(opts.files)
+    ff = FFmpeg(opts)
+
+    ff.execute()
 
     return tempdir
 

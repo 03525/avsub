@@ -16,7 +16,6 @@ class FFmpeg:
     """FFmpeg handler."""
 
     cmd = ["ffmpeg", "-n", "-stats"]
-    style: str
 
     def build(self, opts: argparse.Namespace) -> None:
         """Update the FFmpeg command."""
@@ -77,23 +76,22 @@ class FFmpeg:
         if opts.ffmpeg:
             cmd += opts.ffmpeg.strip().split()
 
+        if opts.subtitle:
+            style = []
+
+            style += [f"PrimaryColour={CHOICES_SUB_COLOR_CHART[opts.primary]}"]
+            style += [f"OutlineColour={CHOICES_SUB_COLOR_CHART[opts.outline]}"]
+
+            style += [f"Fontname={opts.fontname}"]
+            style += [f"Fontsize={abs(opts.fontsize)}"]
+
+            style += [f"Alignment={CHOICES_SUB_ALIGN[opts.alignment]}"]
+
+            force_style = ",".join(style)
+
+            cmd += ["-vf", f"subtitles={opts.subtitle}:force_style='{force_style}'"]
+
         self.cmd += cmd
-
-        style = []
-
-        style += [f"Fontname={opts.fontname}"]
-        style += [f"Fontsize={abs(opts.fontsize)}"]
-
-        style += [f"PrimaryColour={CHOICES_SUB_COLOR_CHART[opts.primary]}"]
-        style += [f"OutlineColour={CHOICES_SUB_COLOR_CHART[opts.outline]}"]
-
-        style += [f"Alignment={CHOICES_SUB_ALIGN[opts.alignment]}"]
-
-        self.style = ",".join(style)
-
-    def subtitle(self, file: str) -> None:
-        """Update the FFmpeg command with the given subtitle file."""
-        self.cmd += ["-vf", f"subtitles={file}:force_style='{self.style}'"]
 
     def execute(self, files: list[str]) -> None:
         """Execute the FFmpeg command."""

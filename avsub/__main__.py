@@ -16,7 +16,7 @@ def start() -> str:
 
     opts = parser.parse_args()
 
-    tempdir = tempfile.mkdtemp(prefix="avsub")
+    tempdir = tempfile.mkdtemp(prefix=parser.prog)
 
     for file in opts.files:
         filename, extension = splitext(os.path.basename(file))

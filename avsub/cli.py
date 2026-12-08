@@ -7,7 +7,7 @@ from avsub.consts import *
 from avsub.custom import file, subtitle
 
 parser = argparse.ArgumentParser(
-    prog=avsub.__name__,
+    prog="avsub",
     formatter_class=argparse.RawTextHelpFormatter,
     allow_abbrev=False,
 )

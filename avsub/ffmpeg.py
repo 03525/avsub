@@ -25,10 +25,10 @@ class FFmpeg:
 
         if self.opts.a:
             self.cmd += ["-codec:a", self.opts.a]
-        if self.opts.s:
-            self.cmd += ["-codec:s", self.opts.s]
         if self.opts.v:
             self.cmd += ["-codec:v", self.opts.v]
+        if self.opts.s:
+            self.cmd += ["-codec:s", self.opts.s]
 
         self.cmd += ["-crf", str(self.opts.compress)]
 
@@ -42,7 +42,7 @@ class FFmpeg:
         if self.opts.frame is not None:
             self.cmd += ["-r", str(self.opts.frame)]
 
-        self.cmd += self.opts.A + self.opts.S + self.opts.V
+        self.cmd += self.opts.A + self.opts.V + self.opts.S
 
         self.cmd += [f"-{stream[0]}n" for stream in self.opts.remove]
 

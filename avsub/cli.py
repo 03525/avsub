@@ -41,16 +41,16 @@ parser.add_argument(
     dest="a",
 )
 parser.add_argument(
-    "--codec-subtitle", "-s",
-    help="set %(metavar)s as output subtitle codec",
-    metavar="CODEC",
-    dest="s",
-)
-parser.add_argument(
     "--codec-video", "-v",
     help="set %(metavar)s as output video codec",
     metavar="CODEC",
     dest="v",
+)
+parser.add_argument(
+    "--codec-subtitle", "-s",
+    help="set %(metavar)s as output subtitle codec",
+    metavar="CODEC",
+    dest="s",
 )
 parser.add_argument(
     "--compress", "-C",
@@ -67,7 +67,7 @@ parser.add_argument(
     "--copy", "-c",
     nargs="+",
     default=(),
-    choices=("-", "audio", "subtitle", "video"),
+    choices=("audio", "video", "subtitle", "-"),
     help="use copy codec for output %(metavar)s stream (choices: %(choices)s)",
     metavar="STREAM",
     dest="copy",
@@ -94,32 +94,32 @@ parser.add_argument(
 mutual.add_argument(
     "--only-audio", "-A",
     action="store_const",
-    const=("-dn", "-sn", "-vn"),
+    const=("-vn", "-sn", "-dn"),
     default=(),
     help="choose audio stream only",
     dest="A",
 )
 mutual.add_argument(
-    "--only-subtitle", "-S",
-    action="store_const",
-    const=("-an", "-dn", "-vn"),
-    default=(),
-    help="choose subtitle stream only",
-    dest="S",
-)
-mutual.add_argument(
     "--only-video", "-V",
     action="store_const",
-    const=("-an", "-dn", "-sn"),
+    const=("-an", "-sn", "-dn"),
     default=(),
     help="choose video stream only",
     dest="V",
+)
+mutual.add_argument(
+    "--only-subtitle", "-S",
+    action="store_const",
+    const=("-an", "-vn", "-dn"),
+    default=(),
+    help="choose subtitle stream only",
+    dest="S",
 )
 parser.add_argument(
     "--remove", "-r",
     nargs="+",
     default=(),
-    choices=("audio", "data", "subtitle", "video"),
+    choices=("audio", "video", "subtitle", "data"),
     help="do not copy %(metavar)s stream to output (choices: %(choices)s)",
     metavar="STREAM",
     dest="remove",
@@ -158,12 +158,11 @@ parser.add_argument(
 # Options: Burn #
 #################
 burn.add_argument(
-    "--color-outline",
-    default="black",
-    choices=CHOICES_SUB_COLOR_CHART,
-    help="set %(metavar)s as subtitle outline color (choices: %(choices)s)",
-    metavar="COLOR",
-    dest="outline",
+    "--subtitle",
+    type=subtitle,
+    help="set %(metavar)s as subtitle",
+    metavar="SUBTITLE",
+    dest="subtitle",
 )
 burn.add_argument(
     "--color-primary",
@@ -172,6 +171,14 @@ burn.add_argument(
     help="set %(metavar)s as subtitle primary color (choices: %(choices)s)",
     metavar="COLOR",
     dest="primary",
+)
+burn.add_argument(
+    "--color-outline",
+    default="black",
+    choices=CHOICES_SUB_COLOR_CHART,
+    help="set %(metavar)s as subtitle outline color (choices: %(choices)s)",
+    metavar="COLOR",
+    dest="outline",
 )
 burn.add_argument(
     "--font-name",
@@ -195,13 +202,6 @@ burn.add_argument(
     help="set %(metavar)s as subtitle position (choices: %(choices)s)",
     metavar="POSITION",
     dest="alignment",
-)
-burn.add_argument(
-    "--subtitle",
-    type=subtitle,
-    help="set %(metavar)s as subtitle",
-    metavar="SUBTITLE",
-    dest="subtitle",
 )
 
 ##########################

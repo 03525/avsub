@@ -1,5 +1,3 @@
-"""A simplified command-line interface for FFmpeg."""
-
 import os
 import signal
 import tempfile

@@ -8,7 +8,6 @@ from avsub.custom import file, subtitle
 
 parser = argparse.ArgumentParser(
     prog="avsub",
-    description="%(prog)s - a simplified command-line interface for ffmpeg",
     formatter_class=argparse.RawTextHelpFormatter,
     allow_abbrev=False,
 )
